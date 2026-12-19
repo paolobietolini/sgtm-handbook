@@ -43,7 +43,23 @@ terraform init
 terraform apply
 ```
 
-Now create an A record for your host name. Point it to `load_balancer_ip` from the output.
+## Set the DNS record
+
+At the end, `terraform apply` prints the address of the load balancer:
+
+```
+load_balancer_ip = "203.0.113.10"
+```
+
+Create a DNS record for your host name with this address:
+
+| Type | Name | Value |
+|---|---|---|
+| A | `sgtm.example.com` | Your `load_balancer_ip` |
+
+- The name must point to this address only. Remove other A and AAAA records for it.
+- If your DNS provider is also a CDN, such as Cloudflare, turn the proxy off for this record. A CDN in between can [stop Google from issuing the certificate](https://docs.cloud.google.com/load-balancing/docs/ssl-certificates/google-managed-certs#multi-perspective-domain-validation).
+
 Google issues the certificate only after that, and it [can take up to 60 minutes](https://docs.cloud.google.com/load-balancing/docs/ssl-certificates/google-managed-certs#certificate-resource-status).
 Until then, HTTPS calls to your host name fail.
 

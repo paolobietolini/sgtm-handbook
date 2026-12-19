@@ -40,7 +40,23 @@ cp .env.example .env
 ./deploy.sh
 ```
 
-Now create the DNS record that the script prints.
+## Set the DNS record
+
+At the end, `deploy.sh` prints the DNS record for your host name:
+
+```
+sgtm.example.com  A  203.0.113.10
+```
+
+Create it at your DNS provider:
+
+| Type | Name | Value |
+|---|---|---|
+| A | `sgtm.example.com` | The address from the output |
+
+- The name must point to this address only. Remove other A and AAAA records for it.
+- If your DNS provider is also a CDN, such as Cloudflare, turn the proxy off for this record. A CDN in between can [stop Google from issuing the certificate](https://docs.cloud.google.com/load-balancing/docs/ssl-certificates/google-managed-certs#multi-perspective-domain-validation).
+
 Google issues the certificate only after that, and it [can take up to 60 minutes](https://docs.cloud.google.com/load-balancing/docs/ssl-certificates/google-managed-certs#certificate-resource-status).
 Until then, HTTPS calls to your host name fail.
 
