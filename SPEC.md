@@ -64,6 +64,26 @@ It includes an auth token for your container. Treat it as a secret and never com
 
 The tagging service downloads the container when it starts. With a wrong value, it exits.
 
+#### Where the examples keep it
+
+With Docker Compose, it stays in `.env` on your server.
+
+The two Cloud Run examples set it as a plain environment variable on both services.
+Anyone who can read the service configuration can read it.
+The Terraform example also keeps it in its state file.
+
+For sensitive values, Google recommends a secret in Secret Manager.
+Cloud Run reads the secret when an instance starts and exposes it as the same environment variable.
+The examples do not do this yet. This is how it works, untested here:
+
+- Create a secret with the config string and pin a version. Google advises against `latest` for environment variables.
+- Give the service account of each service the role `roles/secretmanager.secretAccessor` on that secret.
+- With gcloud, replace `CONTAINER_CONFIG=...` in `--update-env-vars` with `--update-secrets=CONTAINER_CONFIG=SECRET_NAME:VERSION`.
+- With Terraform, give the `env` block a `value_source { secret_key_ref { secret = ..., version = ... } }` instead of `value`.
+
+Source:
+[use secrets on Cloud Run](https://docs.cloud.google.com/run/docs/configuring/services/secrets).
+
 ### `PREVIEW_SERVER_URL`
 
 The HTTPS URL of the preview service. The tagging service must be able to reach it.
