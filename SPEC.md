@@ -215,5 +215,9 @@ Then test preview mode:
 3. In another tab, open any path on your tagging domain.
 4. The request must show up on the preview page.
 
+If the page stays empty, turn off your ad blocker for it and open it again.
+The filter list [EasyPrivacy](https://easylist.to/) blocks requests to every host name that starts with `sgtm.`.
+The page itself still opens, but no request shows up.
+
 Source:
 [validation](https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#validation).
