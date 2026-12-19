@@ -75,6 +75,16 @@ def workspace(number, name):
 def api_responses():
     """Returns every response of the fake API by request path. An empty list is an empty object."""
     return {
+        f"/{CONTAINER}": {
+            "features": {
+                "supportTags": True,
+                "supportTriggers": True,
+                "supportVariables": True,
+                "supportClients": True,
+                "supportTemplates": True,
+                "supportTransformations": True,
+            }
+        },
         f"/{CONTAINER}/workspaces": {
             "workspace": [
                 workspace("7", "Default Workspace"),
@@ -189,6 +199,26 @@ class GtmExportTest(unittest.TestCase):
             },
         )
 
+    def test_skips_types_that_the_container_does_not_have(self):
+        # A web container has no clients and no transformations.
+        features = self.server.responses[f"/{CONTAINER}"]["features"]
+        features["supportClients"] = False
+        del features["supportTransformations"]
+        del self.server.responses[f"/{CONTAINER}/workspaces/7/clients"]
+        del self.server.responses[f"/{CONTAINER}/workspaces/7/transformations"]
+        code, err = self.export()
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(
+            set(self.files()),
+            {
+                "tags/12.json",
+                "triggers/9.json",
+                "variables/4.json",
+                "templates/3.json",
+                "templates/3.tpl",
+            },
+        )
+
     def test_json_has_sorted_keys_and_no_volatile_fields(self):
         self.export()
         self.assertEqual(self.files()["tags/12.json"], TAG_FILE)
@@ -255,7 +285,7 @@ class GtmExportTest(unittest.TestCase):
         waits = [
             after - before for before, after in pairwise(self.server.request_times)
         ]
-        self.assertEqual(len(waits), 6)
+        self.assertEqual(len(waits), 7)
         self.assertGreaterEqual(min(waits), 4)
 
     def test_wrong_container_path_is_refused_before_any_request(self):

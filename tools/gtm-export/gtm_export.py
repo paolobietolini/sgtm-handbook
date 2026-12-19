@@ -2,6 +2,7 @@
 """Exports a Tag Manager workspace to files, so that git can show what changed.
 
 It writes one JSON file for each tag, trigger, variable, client, template and transformation.
+It skips the types that a container does not have. Web containers have no clients, for example.
 It has read-only access. It never changes anything in Tag Manager.
 
 Starting point, not actively maintained. Last checked on 2026-12-19 with Python 3.12.
@@ -41,18 +42,21 @@ class ExportError(Exception):
     """The export cannot continue. The message tells the user why."""
 
 
+def get(session, path, page_token=None):
+    """Returns one response of the API."""
+    time.sleep(SECONDS_BETWEEN_REQUESTS)
+    response = session.get(f"{API}/{path}", params={"pageToken": page_token})
+    if not response.ok:
+        raise ExportError(f"{path} returned {response.status_code}: {response.text}")
+    return response.json()
+
+
 def list_all(session, path, key):
     """Returns all items of a list in the API."""
     items = []
     page_token = None
     while True:
-        time.sleep(SECONDS_BETWEEN_REQUESTS)
-        response = session.get(f"{API}/{path}", params={"pageToken": page_token})
-        if not response.ok:
-            raise ExportError(
-                f"{path} returned {response.status_code}: {response.text}"
-            )
-        page = response.json()
+        page = get(session, path, page_token)
         items += page.get(key, [])
         page_token = page.get("nextPageToken")
         if not page_token:
@@ -69,10 +73,19 @@ def find_workspace(session, container, name):
     raise ExportError(f"there is no workspace named {name}. The container has: {names}")
 
 
-def export_workspace(session, workspace):
+def supported_entities(session, container):
+    """Returns the types of entities that this container can have."""
+    # https://developers.google.com/tag-platform/tag-manager/api/reference/rest/v2/accounts.containers#features
+    features = get(session, container)["features"]
+    return [
+        entity for entity in ENTITIES if features.get(f"support{entity.capitalize()}s")
+    ]
+
+
+def export_workspace(session, workspace, entities):
     """Returns the exported files as a dict of file name to content."""
     files = {}
-    for entity in ENTITIES:
+    for entity in entities:
         print(f"Reading {entity}s")
         for item in list_all(session, f"{workspace}/{entity}s", entity):
             name = f"{entity}s/{item[f'{entity}Id']}"
@@ -127,7 +140,8 @@ def main(arguments=None):
         session = AuthorizedSession(credentials)
         workspace = find_workspace(session, options.container, options.workspace)
         # Read everything first. If a request fails, the files on disk stay as they are.
-        files = export_workspace(session, workspace)
+        entities = supported_entities(session, options.container)
+        files = export_workspace(session, workspace, entities)
     except (ExportError, GoogleAuthError, requests.RequestException) as error:
         print(f"Export failed: {error}", file=sys.stderr)
         return 1
