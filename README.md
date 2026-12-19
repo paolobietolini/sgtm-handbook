@@ -64,15 +64,15 @@ The numbers are the sections of [SPEC.md](SPEC.md).
 ## Tested on
 
 **Validated on 2026-12-19. Not deployed yet.**
-Nothing here has run with a real Tag Manager container or in a real Google Cloud project.
+Nothing here has run in a real Google Cloud project or with live traffic.
 
 | What | How it was checked |
 |---|---|
-| Docker Compose | It ran on one machine with test certificates. The preview service worked. The tagging service only starts with a real container, so it is not tested. |
+| Docker Compose | It ran on one machine with a real container and test certificates. Both services passed the health check over HTTPS. Preview mode is not tested. |
 | Terraform and OpenTofu | Both validate the code and make a plan without credentials. |
 | gcloud | The script ran with a fake `gcloud`. The real one accepts the syntax of every command. |
 | check-image-update | It ran against Google's registry. |
-| gtm-export | It ran against a fake API. |
+| gtm-export | It exported a small real container. Triggers are only tested with a fake API. The service account login is not tested. |
 
 These are the versions:
 

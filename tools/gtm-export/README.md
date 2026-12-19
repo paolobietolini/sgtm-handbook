@@ -7,7 +7,8 @@ It has read-only access. It never changes anything in Tag Manager.
 
 > **Starting point, not actively maintained.**
 > Last checked on 2026-12-19 with Python 3.12.
-> It is tested with a fake API. It has not run with a real container yet.
+> It exported a small real container. Triggers are only tested with a fake API, because that container had none.
+> The service account login is not tested yet.
 
 ## What you need
 
