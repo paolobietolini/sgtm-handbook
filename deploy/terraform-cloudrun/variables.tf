@@ -10,6 +10,11 @@ variable "region" {
   type        = string
 }
 
+variable "tagging_domain" {
+  description = "Host name of the tagging service, such as sgtm.example.com."
+  type        = string
+}
+
 variable "container_config" {
   description = "Config string of your server container. SPEC.md, section 3, says where to find it."
   type        = string
