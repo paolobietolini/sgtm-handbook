@@ -1,0 +1,18 @@
+# Your real settings. Only the .example files belong in git.
+.env
+*.tfvars
+
+# Terraform and OpenTofu. State files contain CONTAINER_CONFIG in plain text.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Output of tools/gtm-export. It can contain secrets that were typed into Tag Manager.
+/tools/gtm-export/export/
+
+# Build output
+/tools/check-image-update/go/check-image-update
+__pycache__/
+.venv/
+.ruff_cache/

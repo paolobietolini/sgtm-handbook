@@ -1,0 +1,14 @@
+# Copy this file to terraform.tfvars and fill it in. Never commit terraform.tfvars.
+
+project_id = "your-project-id"
+
+# Required. Pick the region closest to your customers.
+# https://docs.cloud.google.com/run/docs/locations
+region = "your-region"
+
+# Host name of the tagging service.
+tagging_domain = "sgtm.example.com"
+
+# The config string of your server container. SPEC.md, section 3, says where to find it.
+# https://developers.google.com/tag-platform/tag-manager/server-side/cloud-run-setup-guide?provisioning=manual#create_a_google_tag_manager_server_container
+container_config = "your-config-string"
