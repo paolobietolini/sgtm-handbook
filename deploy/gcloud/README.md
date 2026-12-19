@@ -1,7 +1,7 @@
 # gcloud on Cloud Run
 
 Runs sGTM on Google Cloud Run, with a load balancer for TLS on your own domain.
-One script, `deploy.sh`, follows Google's manual setup guide step by step.
+`deploy.sh` follows Google's manual setup guide step by step. `destroy.sh` deletes everything again.
 
 > **Starting point, not actively maintained.**
 > Last checked on 2026-12-19 with sGTM image 4.10.0 and gcloud 596.0.1.
@@ -40,7 +40,23 @@ cp .env.example .env
 ./deploy.sh
 ```
 
-Now create the DNS record that the script prints.
+## Set the DNS record
+
+At the end, `deploy.sh` prints the DNS record for your host name:
+
+```
+sgtm.example.com  A  203.0.113.10
+```
+
+Create it at your DNS provider:
+
+| Type | Name | Value |
+|---|---|---|
+| A | `sgtm.example.com` | The address from the output |
+
+- The name must point to this address only. Remove other A and AAAA records for it.
+- If your DNS provider is also a CDN, such as Cloudflare, turn the proxy off for this record. A CDN in between can [stop Google from issuing the certificate](https://docs.cloud.google.com/load-balancing/docs/ssl-certificates/google-managed-certs#multi-perspective-domain-validation).
+
 Google issues the certificate only after that, and it [can take up to 60 minutes](https://docs.cloud.google.com/load-balancing/docs/ssl-certificates/google-managed-certs#certificate-resource-status).
 Until then, HTTPS calls to your host name fail.
 
@@ -73,22 +89,16 @@ Cloud Run moves traffic to the new version [once it is healthy](https://docs.clo
 ## Good to know
 
 - **Run it again.** The script updates both services and creates the parts of the load balancer that are missing. It never deletes anything.
-- **New region.** If you change `REGION`, the old region keeps running, gets traffic and costs money. To move, [remove everything](#remove) first, then deploy again.
-- **New domain.** If you change `TAGGING_DOMAIN`, the old host name stops working right away. The new one works when its certificate is ready.
+- **New region.** If you change `REGION`, the old region keeps running, gets traffic and costs money. To move, [remove everything](#remove) before you change it, then deploy again.
+- **New domain.** If you change `TAGGING_DOMAIN`, the old host name stops working right away. The new one works when its certificate is ready. The old certificate stays in your project, and `destroy.sh` does not delete it.
 
 ## Remove
 
-Delete everything in this order. Use your own region and the certificate name of your domain.
-
 ```sh
-export CLOUDSDK_CORE_PROJECT=your-project-id
-gcloud compute forwarding-rules delete server-side-tagging-https --global
-gcloud compute target-https-proxies delete server-side-tagging-https-proxy --global
-gcloud compute ssl-certificates delete sgtm-sgtm-example-com --global
-gcloud compute url-maps delete server-side-tagging-url-map --global
-gcloud compute backend-services delete server-side-tagging-backend --global
-gcloud compute network-endpoint-groups delete server-side-tagging-neg --region your-region
-gcloud compute addresses delete server-side-tagging-ip --global
-gcloud run services delete server-side-tagging --region your-region
-gcloud run services delete server-side-tagging-preview --region your-region
+./destroy.sh
 ```
+
+It reads the same `.env`. It shows what it found, and deletes nothing until you answer `yes`.
+Then run it again. It must say `Nothing left to delete.`
+
+Then delete the DNS record, or point it somewhere else. Google [can give the address to another customer](https://docs.cloud.google.com/vpc/docs/reserve-static-external-ip-address#release_ip), who could then run a site under your host name.

@@ -24,7 +24,7 @@ Google asks you to restart the servers from time to time, so they load the lates
 
 The image is built for `linux/amd64` only.
 
-The tagging server sends aggregate usage data to Google. Its log says so when it starts.
+The tagging server sends aggregate usage data to Google about once a minute. You can see it in the log.
 Image 4.10.0 has no setting to turn this off.
 Google's [terms of service](https://www.google.com/analytics/terms/tag-manager/) say what Google may use the data for.
 
@@ -205,6 +205,8 @@ Both services must return status 200 and `ok`:
 curl -i https://sgtm.example.com/healthy
 curl -i "$PREVIEW_SERVER_URL/healthy"
 ```
+
+Other paths, such as `/`, return an error unless a client in your container answers them. That is normal.
 
 Then test preview mode:
 

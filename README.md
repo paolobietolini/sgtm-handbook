@@ -63,14 +63,15 @@ The numbers are the sections of [SPEC.md](SPEC.md).
 
 ## Tested on
 
-**Validated on 2026-12-19. Not deployed yet.**
-Nothing here has run in a real Google Cloud project or with live traffic.
+**Tested on 2026-12-19.**
+The Terraform and gcloud examples have run in a real Google Cloud project. Nothing here has handled live traffic.
 
 | What | How it was checked |
 |---|---|
 | Docker Compose | It ran on one machine with a real container and test certificates. Both services passed the health check over HTTPS. Preview mode is not tested. |
-| Terraform and OpenTofu | Both validate the code and make a plan without credentials. |
-| gcloud | The script ran with a fake `gcloud`. The real one accepts the syntax of every command. |
+| Terraform | It ran on Cloud Run with a real container and a real domain. Both services passed the health check, the tagging service over HTTPS with a Google certificate. `terraform destroy` removed everything again. Preview mode is not tested. |
+| OpenTofu | It validates the same code and makes a plan without credentials. It has not deployed anything. |
+| gcloud | It ran on Cloud Run with a real container. Both services passed the health check, and preview mode worked on the `run.app` URL. `destroy.sh` removed everything again. HTTPS on a real domain is not tested, because Google was still issuing the certificate. |
 | check-image-update | It ran against Google's registry. |
 | gtm-export | It exported a small real container. Triggers are only tested with a fake API. The service account login is not tested. |
 
