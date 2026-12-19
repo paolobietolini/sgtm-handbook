@@ -10,7 +10,7 @@ Runs sGTM on your own server: a tagging container, a preview container, and Cadd
 ## What you need
 
 - A server with Docker and Docker Compose. The image is built for `linux/amd64`, so ARM servers do not work out of the box.
-- Two host names, such as `sgtm.example.com` and `preview.sgtm.example.com`. Both need a DNS record that points to the server.
+- Two host names, such as `sgtm.example.com` and `preview.sgtm.example.com`. Both need a DNS record that points to the server. If your DNS provider is also a CDN, such as Cloudflare, turn the proxy off for both. Otherwise sGTM sees [the address of the CDN](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#defaults) and not the address of your visitor.
 - Ports 80 and 443 open to the internet. Caddy needs them to [get certificates](https://caddyserver.com/docs/automatic-https).
 - The [config string](../../SPEC.md#container_config) of your server container.
 
