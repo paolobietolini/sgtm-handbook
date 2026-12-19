@@ -108,3 +108,5 @@ gcloud compute addresses delete server-side-tagging-ip --global
 gcloud run services delete server-side-tagging --region your-region
 gcloud run services delete server-side-tagging-preview --region your-region
 ```
+
+Then delete the DNS record, or point it somewhere else. Google [can give the address to another customer](https://docs.cloud.google.com/vpc/docs/reserve-static-external-ip-address#release_ip), who could then run a site under your host name.
