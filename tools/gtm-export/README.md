@@ -3,15 +3,17 @@
 Exports a Tag Manager workspace to files, so that git can show what changed.
 
 It writes one JSON file for each tag, trigger, variable, client, template and transformation.
+It works with server and web containers. Web containers have no clients and no transformations, so it skips them there.
 It has read-only access. It never changes anything in Tag Manager.
 
 > **Starting point, not actively maintained.**
 > Last checked on 2026-12-19 with Python 3.12.
-> It exported a small real container with the service account login described here. The container had one item of each type.
+> It exported a small real server container with the service account login described here. The container had one item of each type.
+> For web containers, only the tests with a fake API ran.
 
 ## What you need
 
-- A server container in Tag Manager. The tool also reads clients and transformations, which web containers do not have.
+- A server or web container in Tag Manager.
 - Python 3.10 or newer.
 - The [gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk).
 - A Google Cloud project.
@@ -114,7 +116,8 @@ This repository ignores the `export` folder. Copy the tool to your own private r
 
 - **Exports can contain secrets.** People type API keys and tokens into tags and variables. Check the files before you commit them.
 - **You see the workspace, not the live version.** The export includes changes that are not published yet.
-- **Some things are missing.** The export does not include folders, built-in variables and built-in triggers.
+- **Use one folder for each container.** A second container in the same folder replaces the files of the first. Set the folder with `--output`.
+- **Some things are missing.** The export does not include folders, built-in variables, built-in triggers, zones and Google tag configurations.
 - **It is not a snapshot.** The export reads one list after the other. If somebody edits the workspace in that half minute, run it again.
 - **It is not a backup.** Tag Manager cannot import these files. Use [Google's own export](https://support.google.com/tagmanager/answer/6106997) for that.
 
