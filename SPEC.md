@@ -143,6 +143,11 @@ The examples use a subdomain, such as `sgtm.example.com`.
 Google calls the same origin, such as `www.example.com/metrics`, the best practice.
 That needs a CDN or load balancer in front of your website, so the examples leave it out.
 
+`sgtm.` is only a placeholder. Pick another name for your subdomain:
+the filter list [EasyPrivacy](https://github.com/easylist/easylist/blob/master/easyprivacy/easyprivacy_general.txt)
+blocks every host name that starts with `sgtm.`, `ssgtm.` or `load.sgtm.`.
+Another name is no guarantee. The same list also blocks some request paths and parameters that sGTM uses, on any host name.
+
 Source:
 [custom domain configuration](https://developers.google.com/tag-platform/tag-manager/server-side/custom-domain?option=subdomain).
 
