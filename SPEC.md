@@ -206,6 +206,8 @@ curl -i https://sgtm.example.com/healthy
 curl -i "$PREVIEW_SERVER_URL/healthy"
 ```
 
+Other paths, such as `/`, return an error unless a client in your container answers them. That is normal.
+
 Then test preview mode:
 
 1. In Tag Manager, open Admin, then Container Settings. Set the server container URL to your tagging domain.
