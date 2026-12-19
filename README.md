@@ -67,4 +67,4 @@ Link to follow.
 
 ## License
 
-To be decided.
+[BSD 3-Clause](LICENSE).
