@@ -7,8 +7,7 @@ It has read-only access. It never changes anything in Tag Manager.
 
 > **Starting point, not actively maintained.**
 > Last checked on 2026-12-19 with Python 3.12.
-> It exported a small real container. Triggers are only tested with a fake API, because that container had none.
-> The service account login is not tested yet.
+> It exported a small real container with the service account login described here. The container had one item of each type.
 
 ## What you need
 
@@ -44,6 +43,17 @@ So there is no key file that can leak.
 
 3. In Tag Manager, [add the service account to the container](https://support.google.com/tagmanager/answer/6107011#add_users_to_container).
    Use its email address and the **Read** permission.
+
+   If Tag Manager marks the address red, add it [with the API](https://developers.google.com/tag-platform/tag-manager/api/reference/rest/v2/accounts.user_permissions/create) instead.
+   You can do that on the linked page, under **Try it!**. Set `parent` to `accounts/123` and use this request body:
+
+   ```json
+   {
+     "emailAddress": "gtm-export@your-project-id.iam.gserviceaccount.com",
+     "accountAccess": { "permission": "user" },
+     "containerAccess": [{ "containerId": "456", "permission": "read" }]
+   }
+   ```
 
 4. Log in. This replaces an earlier application default login on your computer.
 
