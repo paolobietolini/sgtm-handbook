@@ -17,14 +17,14 @@ Each example does exactly those things, so you can compare them side by side.
 
 ## What is in here
 
-| Path | What it is | Status |
-|---|---|---|
-| [SPEC.md](SPEC.md) | What every deployment must do | Ready |
-| `deploy/docker-compose/` | Your own server or VPS, with Caddy for TLS | Planned |
-| `deploy/terraform-cloudrun/` | Google Cloud Run, with Terraform or OpenTofu | Planned |
-| `deploy/gcloud/` | Google Cloud Run, with a shell script | Planned |
-| `tools/check-image-update/` | Tells you when Google has released a newer image. In Python and in Go. | Planned |
-| `tools/gtm-export/` | Exports a Tag Manager workspace to JSON files with readable git diffs | Planned |
+| Path | What it is |
+|---|---|
+| [SPEC.md](SPEC.md) | What every deployment must do |
+| [deploy/docker-compose](deploy/docker-compose/README.md) | Your own server or VPS, with Caddy for TLS |
+| [deploy/terraform-cloudrun](deploy/terraform-cloudrun/README.md) | Google Cloud Run, with Terraform or OpenTofu |
+| [deploy/gcloud](deploy/gcloud/README.md) | Google Cloud Run, with a shell script |
+| [tools/check-image-update](tools/check-image-update/README.md) | Tells you when Google has released a newer image. In Python and in Go. |
+| [tools/gtm-export](tools/gtm-export/README.md) | Exports a Tag Manager workspace to JSON files with readable git diffs |
 
 ## How to choose
 
@@ -45,21 +45,51 @@ The Cloud Run examples keep two tagging instances running and add a load balance
 See Google's pages on [Cloud Run cost](https://developers.google.com/tag-platform/tag-manager/server-side/cloud-run-setup-guide?provisioning=manual#cloud_run_cost)
 and [load balancer pricing](https://cloud.google.com/load-balancing/pricing).
 
+## Side by side
+
+The numbers are the sections of [SPEC.md](SPEC.md).
+
+| | Docker Compose | Terraform | gcloud |
+|---|---|---|---|
+| 1. Image version is in | `compose.yaml` | `variables.tf` | `deploy.sh` |
+| 2. Tagging instances | 1 | 2 to 10 | 2 to 10 |
+| 2. Preview instances | 1 | 0 or 1 | 0 or 1 |
+| 3. Your settings go in | `.env` | `terraform.tfvars` | `.env` |
+| 5. After a failed health check | Container is marked as unhealthy | Instance restarts | Instance restarts |
+| 6. TLS for the tagging service | Caddy | Google load balancer | Google load balancer |
+| 6. Host name of the preview service | Your own, through Caddy | `run.app` URL | `run.app` URL |
+| 7. CPU for each instance | 1 | 1 | 1 |
+| 8. Request timeout | None | 60 seconds | 60 seconds |
+
 ## Tested on
 
-Nothing has been tested yet.
-The date and the results go here when the examples are ready.
-These are the versions they will use:
+**Validated on 2026-12-19. Not deployed yet.**
+Nothing here has run with a real Tag Manager container or in a real Google Cloud project.
+
+| What | How it was checked |
+|---|---|
+| Docker Compose | It ran on one machine with test certificates. The preview service worked. The tagging service only starts with a real container, so it is not tested. |
+| Terraform and OpenTofu | Both validate the code and make a plan without credentials. |
+| gcloud | The script ran with a fake `gcloud`. The real one accepts the syntax of every command. |
+| check-image-update | It ran against Google's registry. |
+| gtm-export | It ran against a fake API. |
+
+These are the versions:
 
 | What | Version |
 |---|---|
 | sGTM image | 4.10.0 |
+| Docker Compose | 5.8.1 |
+| Caddy | 2.11.9 |
 | Terraform | 1.17.3 |
 | OpenTofu | 1.13.12 |
 | Google provider for Terraform | 8.12.0 |
-| Caddy | 2.11.9 |
-| Docker Compose | 5.8.1 |
 | gcloud CLI | 596.0.1 |
+| Python | 3.12 |
+| Go | 1.27 |
+
+[CI](.github/workflows/ci.yml) runs on every pull request. It checks formatting, syntax and tests.
+It never deploys anything.
 
 ## Blog series
 
