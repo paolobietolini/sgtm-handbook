@@ -9,7 +9,7 @@ It has read-only access. It never changes anything in Tag Manager.
 > **Starting point, not actively maintained.**
 > Last checked on 2026-12-19 with Python 3.12.
 > It exported a small real server container with the service account login described here. The container had one item of each type.
-> For web containers, only the tests with a fake API ran.
+> It also exported a small real web container with a tag, a trigger and two templates.
 
 ## What you need
 
