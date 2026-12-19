@@ -1,0 +1,3 @@
+# These folders hold our own modules. Ruff sorts their imports after installed packages.
+# https://docs.astral.sh/ruff/settings/#src
+src = ["tools/check-image-update/python", "tools/gtm-export"]
