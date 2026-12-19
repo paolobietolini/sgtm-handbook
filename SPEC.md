@@ -78,7 +78,7 @@ The examples do not do this yet. This is how it works, untested here:
 
 - Create a secret with the config string and pin a version. Google advises against `latest` for environment variables.
 - Give the service account of each service the role `roles/secretmanager.secretAccessor` on that secret.
-- With gcloud, replace `CONTAINER_CONFIG=...` in `--update-env-vars` with `--update-secrets=CONTAINER_CONFIG=SECRET_NAME:VERSION`.
+- With gcloud, replace `CONTAINER_CONFIG=...` in `--update-env-vars` with `--update-secrets=CONTAINER_CONFIG=SECRET_NAME:VERSION`. Also add `--remove-env-vars=CONTAINER_CONFIG`. Without it, gcloud stops with an error if the service already has the plain variable.
 - With Terraform, give the `env` block a `value_source { secret_key_ref { secret = ..., version = ... } }` instead of `value`.
 
 Source:
