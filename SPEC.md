@@ -24,6 +24,10 @@ Google asks you to restart the servers from time to time, so they load the lates
 
 The image is built for `linux/amd64` only.
 
+The tagging server sends aggregate usage data to Google. Its log says so when it starts.
+Image 4.10.0 has no setting to turn this off.
+Google's [terms of service](https://www.google.com/analytics/terms/tag-manager/) say what Google may use the data for.
+
 Sources:
 [update the tagging server version](https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#update_the_tagging_server_version),
 [best practices for the tagging cluster](https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#best_practices_2),
