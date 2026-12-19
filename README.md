@@ -73,7 +73,7 @@ The Terraform and gcloud examples have run in a real Google Cloud project, and D
 | OpenTofu | It validates the same code and makes a plan without credentials. It has not deployed anything. |
 | gcloud | It ran on Cloud Run with a real container. Both services passed the health check, and preview mode worked on the `run.app` URL. `destroy.sh` removed everything again. HTTPS on a real domain is not tested, because Google was still issuing the certificate. |
 | check-image-update | It ran against Google's registry. |
-| gtm-export | It exported a small real container, logged in as a service account. The container had one item of each type. |
+| gtm-export | It exported a small real server container, logged in as a service account. The container had one item of each type. For web containers, only the tests with a fake API ran. |
 
 These are the versions:
 
