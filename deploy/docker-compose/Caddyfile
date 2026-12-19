@@ -1,0 +1,18 @@
+# SPEC 4: both services listen on port 8080, the default of the image.
+# https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#view_all_available_settings_for_the_docker_image
+#
+# SPEC 6: Caddy gets a certificate for each host name and renews it.
+# https://caddyserver.com/docs/automatic-https
+#
+# SPEC 8: Caddy sets no timeout on proxied requests, so preview mode works.
+# https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#the-http-transport
+
+# Live traffic
+{$TAGGING_DOMAIN} {
+	reverse_proxy server-side-tagging:8080
+}
+
+# Preview mode
+{$PREVIEW_DOMAIN} {
+	reverse_proxy server-side-tagging-preview:8080
+}

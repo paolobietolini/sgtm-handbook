@@ -1,0 +1,76 @@
+# Server-side Google Tag Manager with Docker Compose.
+# Starting point, not actively maintained. Last checked on 2026-12-19.
+#
+# "SPEC 1", "SPEC 2" and so on are sections of SPEC.md in the root of this repository.
+
+name: sgtm
+
+# SPEC 1: one pinned version for both services.
+# https://developers.google.com/tag-platform/tag-manager/server-side/release-notes
+x-image: &image gcr.io/cloud-tagging-10302018/gtm-cloud-image:4.10.0
+
+# SPEC 5: the check that comes with the image. It calls /healthy.
+# https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#best_practices_2
+x-healthcheck: &healthcheck
+  test: ["CMD", "/nodejs/bin/node", "/app/health_checker_bin.js"]
+
+services:
+  # Shows requests in preview mode.
+  server-side-tagging-preview:
+    image: *image
+    # SPEC 3
+    # https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#required_settings
+    environment:
+      RUN_AS_PREVIEW_SERVER: "true"
+      CONTAINER_CONFIG: ${CONTAINER_CONFIG:?Set CONTAINER_CONFIG in .env}
+    # SPEC 2: never run more than one preview container.
+    # https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#best_practices
+    deploy:
+      replicas: 1
+    # SPEC 7: at most 1 vCPU.
+    # https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#best_practices_2
+    cpus: 1
+    healthcheck: *healthcheck
+    restart: unless-stopped
+
+  # Receives live traffic.
+  server-side-tagging:
+    image: *image
+    # SPEC 3: the image only accepts an HTTPS URL for the preview service.
+    # https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#required_settings_2
+    environment:
+      PREVIEW_SERVER_URL: https://${PREVIEW_DOMAIN:?Set PREVIEW_DOMAIN in .env}
+      CONTAINER_CONFIG: ${CONTAINER_CONFIG:?Set CONTAINER_CONFIG in .env}
+    # SPEC 7: at most 1 vCPU.
+    # https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#best_practices_2
+    cpus: 1
+    healthcheck: *healthcheck
+    restart: unless-stopped
+
+  # SPEC 6: TLS for both host names. See Caddyfile.
+  # https://caddyserver.com/docs/running#docker-compose
+  caddy:
+    image: caddy:2.11.9
+    environment:
+      TAGGING_DOMAIN: ${TAGGING_DOMAIN:?Set TAGGING_DOMAIN in .env}
+      PREVIEW_DOMAIN: ${PREVIEW_DOMAIN:?Set PREVIEW_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      default:
+        # The tagging container reaches the preview host name inside Docker.
+        # Without this, its requests leave the server and come back in, which fails behind many NAT routers.
+        # https://docs.docker.com/reference/compose-file/container-spec/#aliases
+        aliases:
+          - ${PREVIEW_DOMAIN:?Set PREVIEW_DOMAIN in .env}
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
