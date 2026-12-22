@@ -79,6 +79,12 @@ jobs:
         with:
           version: 0.17.8
       - run: ruff format --check
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Test newsletter sign-ups offline
+        run: python tests/check.py
+        working-directory: examples/newsletter
       - run: python -m unittest
         working-directory: tools/check-image-update/python
       - run: pip install -r requirements.txt

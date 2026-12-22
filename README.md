@@ -23,6 +23,7 @@ Each example does exactly those things, so you can compare them side by side.
 | [deploy/docker-compose](deploy/docker-compose/README.md) | Your own server or VPS, with Caddy for TLS |
 | [deploy/terraform-cloudrun](deploy/terraform-cloudrun/README.md) | Google Cloud Run, with Terraform or OpenTofu |
 | [deploy/gcloud](deploy/gcloud/README.md) | Google Cloud Run, with a shell script |
+| [examples/newsletter](examples/newsletter/README.md) | Validates newsletter sign-ups and deduplicates them in SQL, with an offline test |
 | [tools/check-image-update](tools/check-image-update/README.md) | Tells you when Google has released a newer image. In Python and in Go. |
 | [tools/gtm-export](tools/gtm-export/README.md) | Exports a Tag Manager workspace to JSON files with readable git diffs |
 
