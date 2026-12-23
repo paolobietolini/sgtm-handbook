@@ -1,6 +1,9 @@
 # sgtm-handbook
 
-
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+  <img src="assets/banner-light.svg" alt="Abstract drawing: lines run into a server and leave it in three bundles. One line stops short and one leaves twice." width="100%">
+</picture>
 
 Examples and small tools for running server-side Google Tag Manager (sGTM) yourself.
 This is the companion repository of a blog series on running sGTM professionally.
