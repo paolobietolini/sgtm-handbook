@@ -2,6 +2,8 @@
 
 <img src="assets/banner.svg" alt="200 ok, followed by a terminal cursor" width="100%">
 
+The free handbook that goes with this repository: [Server-side GTM in production](https://paolobietolini.com/handbook/).
+
 Examples and small tools for running server-side Google Tag Manager (sGTM) yourself.
 This is the companion repository of a blog series on running sGTM professionally.
 
