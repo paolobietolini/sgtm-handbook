@@ -1,12 +1,13 @@
 # Newsletter sign-ups · TRK-142
 
-Companion example for part 3 of [sgtm-handbook](https://github.com/paolobietolini/sgtm-handbook), 21 December 2026. Place this directory at `examples/newsletter`. The offline demo needs no deployment.
+Companion example for part 3 of [sgtm-handbook](../../README.md), 21 December 2026. The existing deployments require no change for the offline demo.
 
 ## Run locally
 
-From this directory, with Node.js 20+ and Python 3.10+ and no external packages, run
+From the repository root, with Node.js 20+ and Python 3.10+ and no external packages, run
 
 ```sh
+cd examples/newsletter
 python3 tests/check.py
 ```
 
@@ -57,7 +58,7 @@ An ID must not embed personal details. Format validation alone cannot establish 
 
 ## Server container on Cloud Run
 
-Use an isolated test project and the [gcloud deployment](https://github.com/paolobietolini/sgtm-handbook/tree/main/deploy/gcloud) or an existing test service. Cloud services may incur charges. Use test destinations only. Preview can send real traffic.
+Use an isolated test project and the [gcloud deployment](../../deploy/gcloud/README.md) or an existing test service. Cloud services may incur charges. Use test destinations only. Preview can send real traffic.
 
 1. In the runtime project create a disposable BigQuery dataset `sgtm_demo`. Use an appropriate location and retention period. Run `sql/00-tables.sql` then `sql/01-views.sql` using GoogleSQL in that project. Use a fresh dataset because the views are replaced. Give only the runtime identities that write test data permission to insert into the two tables. Check which identity handles Preview.
 2. In the server container create a custom variable template. Paste `server/verdict.js` in the Code tab. Allow read access only to `event_name`, `event_id`, `list_id`, `schema_version`. Create a variable from it called `Signup verdict`. Verify in Preview that the intended GA4 client claims the request. Scope all routes below to that client, test stream and exact event name.
