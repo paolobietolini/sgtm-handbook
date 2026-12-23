@@ -44,6 +44,15 @@ def alerts(lo, hi):
     return sorted(run(query))
 
 
+def compare(lo, hi):
+    query = (
+        sql("04")
+        .replace("UNIX_MILLIS(TIMESTAMP_SUB(@run_time, INTERVAL 3 HOUR))", str(lo))
+        .replace("UNIX_MILLIS(TIMESTAMP_SUB(@run_time, INTERVAL 1 HOUR))", str(hi))
+    )
+    return sorted(run(query))
+
+
 silver = "SELECT * FROM sgtm_demo.silver ORDER BY event_id"
 gold = "SELECT * FROM sgtm_demo.gold"
 check(run(silver), [("A", 100, "weekly", 1), ("C", 200, "weekly", 2)])
@@ -51,6 +60,22 @@ check(run(gold), [("weekly", 2)])
 check(alerts(0, 500), [("BAD_ID", 1), ("DUPLICATE", 1)])
 check(alerts(300, 400), [("DUPLICATE", 1)])
 check(alerts(500, 1000), [])
+
+# The site's own record. B never reaches the server, C reaches it twice.
+db.executemany(
+    "INSERT INTO sgtm_demo.web_signups VALUES (?,?)",
+    [(90, "A"), (150, "B"), (190, "C")],
+)
+check(compare(0, 500), [("B", 1, 0), ("C", 1, 2)])
+# B alone and C alone each return a row. The check on server data misses B.
+check(compare(140, 160), [("B", 1, 0)])
+check(alerts(140, 160), [])
+# The repeat is found by its own arrival time, counted over the whole history.
+check(compare(300, 310), [("C", 1, 2)])
+# A arrives after the site recorded it, outside the window, and is not lost.
+check(compare(90, 100), [])
+check(compare(500, 1000), [])
+print("Compared:", compare(0, 500))
 print("Web / server:", run(sql("03")))
 print("Silver:", run(silver), "Gold:", run(gold), "Alerts:", alerts(0, 500))
 db.execute(

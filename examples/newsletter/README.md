@@ -16,6 +16,7 @@ No network, account or advertising endpoint is involved. The test executes the s
 | Fixture | Expected result |
 | --- | --- |
 | Browser A, B, C and server A, C, C | The separate reconciliation query finds B missing and C twice. |
+| The same records as tables, compared by `sql/04-compare.sql` | B with 1 and 0, C with 1 and 2. A is not returned. |
 | Server A, C, C with analytics enabled and ads off | Three Bronze rows, two Silver rows, two weekly sign-ups, zero ad attempts. |
 | Missing ID at the server with diagnostics allowed | One `BAD_ID` row, no raw value, no advertising event. |
 | All uses off | No sink invoked. |
@@ -23,7 +24,7 @@ No network, account or advertising endpoint is involved. The test executes the s
 | One more C, this time monthly | Conflict, C excluded from Silver and Gold. Weekly falls to one. |
 | Simulated write failure | Fixed error marker and failure callback. No event body in logs. |
 
-The browser table in `sql/03-try.sql` is an independent fixture, not a live feed. Neither the demo nor the server can infer a missing B from A, C, C alone.
+The browser table in `sql/03-try.sql` is an independent fixture, not a live feed. The server alone cannot infer a missing B from A, C, C. That takes a second record, written by the site. See [Find lost sign-ups](#find-lost-sign-ups).
 
 ## Contract v1
 
@@ -78,7 +79,7 @@ The template files are Code-tab bodies, not exported containers. The two audit t
 
 - In the server Preview check accepted C twice, missing ID, a bad list, an unsupported version and a valid event with ads disabled. Use a test source that reaches the server directly for malformed cases because the site validator stops them. Confirm one audit write per eligible arrival, each outgoing request and the corresponding test destination response. Repeat outside Preview on a test deployment.
 - In Cloud Logging select the tagging service and filter for `"NEWSLETTER_REJECTED"`. Create a [counter](https://docs.cloud.google.com/logging/docs/logs-based-metrics/counter-metrics). For the separate filter `"NEWSLETTER_WRITE_FAILED" OR "NEWSLETTER_CONFIG_ERROR"` configure a [log-based alert](https://docs.cloud.google.com/logging/docs/alerting/log-based-alerts) to the named owner. Verify delivery by simulating a failed write only in the isolated test project. The marker contains no event ID.
-- [Schedule](https://docs.cloud.google.com/bigquery/docs/scheduling-queries) `sql/02-check.sql` hourly with the built-in `@run_time` parameter. Set a destination table, or the run fails with `A destination table must be set with SELECT statements`. See the command below. [Notify on a result row count above zero](https://docs.cloud.google.com/bigquery/docs/create-alert-scheduled-query), scoped to this scheduled query. The query returns one row per issue code. `issue_count` counts rejected observations or affected IDs. Monitor job failures separately. A stopped producer can yield zero alerts. Keep the independent browser check from part 2.
+- [Schedule](https://docs.cloud.google.com/bigquery/docs/scheduling-queries) `sql/02-check.sql` hourly with the built-in `@run_time` parameter. It reads the server's records only, so it finds rejections, repeats and conflicts, but not lost sign-ups. Set a destination table, or the run fails with `A destination table must be set with SELECT statements`. See the command below. [Notify on a result row count above zero](https://docs.cloud.google.com/bigquery/docs/create-alert-scheduled-query), scoped to this scheduled query. The query returns one row per issue code. `issue_count` counts rejected observations or affected IDs. Monitor job failures separately. A stopped producer can yield zero alerts. Keep the independent browser check from part 2.
 - Expect a delay. In the live test, the row count alert opened seven minutes after the query ran. The alert for a failed write sent its email within a minute, but missed failures logged in the first two minutes after it was created.
 - This small example scans the retained history for each ID, including repeats across hour boundaries. Rows arriving after a window has closed need a backfill or a delayed, overlapping window with alert suppression. A later conflict can revise a prior total. Set the retention period to cover the intended comparison window. Before scaling up, review scan costs, partitioning and a persistent per-ID state model.
 
@@ -101,6 +102,16 @@ bq mk --transfer_config \
 ```
 
 `WRITE_TRUNCATE` keeps only the latest result. Logged in as a service account, also pass `--service_account_name`.
+
+### Find lost sign-ups
+
+`sql/04-compare.sql` compares the server's rows with the site's own record, `sgtm_demo.web_signups`. It returns one row for each ID that is not in both exactly once.
+
+1. After each confirmation, write the time and the ID to `web_signups`. Use the same condition as the accepted row on the server, or every sign-up without permission will look lost. The write must not go through sGTM, because a request that gets lost would then be missing from both records. This example does not include that endpoint. It depends on your site.
+2. Schedule the query with the command above. Change the file to `sql/04-compare.sql`, the destination table to `compare_result` and the display name. Give it its own alert on a row count above zero.
+3. Test the alert twice: once with only a missing B, once with only a repeated C. Together, C alone can set it off and hide that B is not caught.
+
+An ID stays in the window for two runs, so a mismatch can alert twice. A server row that arrives more than an hour late is reported as lost until it arrives. The query has run in the offline test, not on BigQuery yet. A sign-up missing from both records does not show up here. For that, compare with the subscription service's own list.
 
 ## Review before release
 
