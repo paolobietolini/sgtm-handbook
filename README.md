@@ -75,7 +75,7 @@ The Terraform and gcloud examples have run in a real Google Cloud project, and D
 | Terraform | It ran on Cloud Run with a real container and a real domain. Both services passed the health check, the tagging service over HTTPS with a Google certificate. `terraform destroy` removed everything again. On 2026-12-23 the two services ran again, without the load balancer, and wrote to BigQuery. Preview mode is not tested. |
 | OpenTofu | It validates the same code and makes a plan without credentials. It has not deployed anything. |
 | gcloud | It ran on Cloud Run with a real container. Both services passed the health check, and preview mode worked on the `run.app` URL. `destroy.sh` removed everything again. On 2026-12-23 it ran with a real domain over HTTPS, wrote to BigQuery, and preview mode worked on that domain. |
-| examples/newsletter | The offline test passes. On 2026-12-23 the site code, templates and SQL ran with a local test page, two test containers, Cloud Run and BigQuery. An event sent through the server showed up in GA4 Realtime. Advertising was a stand-in tag. Meta is not tested. |
+| examples/newsletter | The offline test passes. On 2026-12-23 the site code, templates and SQL ran with a local test page, two test containers, Cloud Run and BigQuery. An event sent through the server showed up in GA4 Realtime. Advertising was a stand-in tag. Meta is not tested. `sql/04-compare.sql`, added later, has only run in the offline test. |
 | check-image-update | It ran against Google's registry. |
 | gtm-export | It exported a small real server container and a small real web container, logged in as a service account. The server container had one item of each type. The web container had a tag, a trigger and two templates. |
 
