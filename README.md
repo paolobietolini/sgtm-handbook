@@ -1,6 +1,6 @@
 # sgtm-handbook
 
-<img src="assets/banner.svg" alt="Abstract drawing: lines run into a server and leave it in three bundles. One line stops short and one leaves twice." width="100%">
+P0 ok, followed by a terminal cursor" width="100%">
 
 Examples and small tools for running server-side Google Tag Manager (sGTM) yourself.
 This is the companion repository of a blog series on running sGTM professionally.
