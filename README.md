@@ -1,6 +1,6 @@
 # sgtm-handbook
 
-P0 ok, followed by a terminal cursor" width="100%">
+<img src="assets/banner.svg" alt="200 ok, followed by a terminal cursor" width="100%">
 
 Examples and small tools for running server-side Google Tag Manager (sGTM) yourself.
 This is the companion repository of a blog series on running sGTM professionally.
