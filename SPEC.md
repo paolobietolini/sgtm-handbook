@@ -44,6 +44,7 @@ Both services run the same image. Environment variables decide the role.
 | `CONTAINER_CONFIG` | Required | Required, same value |
 | `PREVIEW_SERVER_URL` | Required | Do not set |
 | `RUN_AS_PREVIEW_SERVER` | Do not set | `true` |
+| `GOOGLE_CLOUD_PROJECT` | Your project ID, on Google Cloud | Do not set |
 
 Preview mode breaks if the preview service runs more than one instance.
 
@@ -97,9 +98,22 @@ Google warns that with path routing on a load balancer, events do not reach the 
 
 Set it to `true` on the preview service only.
 
+### `GOOGLE_CLOUD_PROJECT`
+
+The ID of the project that holds your BigQuery or Firestore data.
+Templates that do not name a project use this one.
+
+Cloud Run does not set it, so the two Cloud Run examples do.
+In a test on 2026-12-23 without it, a template with `BigQuery.insert` wrote no rows.
+The server still answered 200, and the template's failure message never showed up in the log.
+
+The service account of the tagging service also needs write access to the tables.
+
+Docker Compose does not set it. Outside Google Cloud the server also needs Google credentials, which the example does not cover.
+
 ### Other settings
 
-The examples use only these three. To list all settings, run:
+The examples use only these four. To list all settings, run:
 
 ```sh
 docker run --rm gcr.io/cloud-tagging-10302018/gtm-cloud-image:4.10.0 server_bin.js --help

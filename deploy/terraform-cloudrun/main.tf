@@ -120,6 +120,11 @@ resource "google_cloud_run_v2_service" "tagging" {
         name  = "PREVIEW_SERVER_URL"
         value = google_cloud_run_v2_service.preview.uri
       }
+      # Tells templates which project to use for BigQuery and Firestore. Cloud Run does not set it.
+      env {
+        name  = "GOOGLE_CLOUD_PROJECT"
+        value = var.project_id
+      }
       env {
         name  = "CONTAINER_CONFIG"
         value = var.container_config

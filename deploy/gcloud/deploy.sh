@@ -52,6 +52,8 @@ export CLOUDSDK_CORE_DISABLE_FILE_LOGGING=1
 # SPEC 2: never more than one preview instance, and at least two tagging instances.
 #         Cloud Run's own docs suggest --min and --max, which set the limits on the service.
 #         https://docs.cloud.google.com/run/docs/configuring/min-instances#service-vs-revision-level
+# SPEC 3: GOOGLE_CLOUD_PROJECT tells templates which project to use for BigQuery and Firestore.
+#         Cloud Run does not set it.
 # SPEC 4: 8080 is the default port of the image.
 #         https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#view_all_available_settings_for_the_docker_image
 # SPEC 5: Cloud Run restarts an instance that fails the liveness check. The timing is Cloud Run's default.
@@ -102,7 +104,7 @@ gcloud run deploy server-side-tagging \
   --liveness-probe httpGet.path=/healthy \
   --allow-unauthenticated \
   --no-cpu-throttling \
-  --update-env-vars "PREVIEW_SERVER_URL=${PREVIEW_SERVER_URL},CONTAINER_CONFIG=${CONTAINER_CONFIG}"
+  --update-env-vars "PREVIEW_SERVER_URL=${PREVIEW_SERVER_URL},GOOGLE_CLOUD_PROJECT=${PROJECT_ID},CONTAINER_CONFIG=${CONTAINER_CONFIG}"
 
 # ---------------------------------------------------------------------------
 # SPEC 6: TLS on your own domain, with a global external Application Load Balancer

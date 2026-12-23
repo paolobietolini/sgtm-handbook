@@ -23,6 +23,7 @@ Each example does exactly those things, so you can compare them side by side.
 | [deploy/docker-compose](deploy/docker-compose/README.md) | Your own server or VPS, with Caddy for TLS |
 | [deploy/terraform-cloudrun](deploy/terraform-cloudrun/README.md) | Google Cloud Run, with Terraform or OpenTofu |
 | [deploy/gcloud](deploy/gcloud/README.md) | Google Cloud Run, with a shell script |
+| [examples/newsletter](examples/newsletter/README.md) | One tracked event from the site to BigQuery, with checks and alerts |
 | [tools/check-image-update](tools/check-image-update/README.md) | Tells you when Google has released a newer image. In Python and in Go. |
 | [tools/gtm-export](tools/gtm-export/README.md) | Exports a Tag Manager workspace to JSON files with readable git diffs |
 
@@ -63,15 +64,16 @@ The numbers are the sections of [SPEC.md](SPEC.md).
 
 ## Tested on
 
-**Tested on 2026-12-19.**
+**Tested on 2026-12-19, and again in part on 2026-12-23.**
 The Terraform and gcloud examples have run in a real Google Cloud project, and Docker Compose on a real server. Nothing here has handled live traffic.
 
 | What | How it was checked |
 |---|---|
 | Docker Compose | It ran on one machine with a real container and test certificates. It also ran on a real server with a real domain, behind a Caddy that was already there. Both services passed the health check over HTTPS, and preview mode worked on the server. |
-| Terraform | It ran on Cloud Run with a real container and a real domain. Both services passed the health check, the tagging service over HTTPS with a Google certificate. `terraform destroy` removed everything again. Preview mode is not tested. |
+| Terraform | It ran on Cloud Run with a real container and a real domain. Both services passed the health check, the tagging service over HTTPS with a Google certificate. `terraform destroy` removed everything again. On 2026-12-23 the two services ran again, without the load balancer, and wrote to BigQuery. Preview mode is not tested. |
 | OpenTofu | It validates the same code and makes a plan without credentials. It has not deployed anything. |
-| gcloud | It ran on Cloud Run with a real container. Both services passed the health check, and preview mode worked on the `run.app` URL. `destroy.sh` removed everything again. HTTPS on a real domain is not tested, because Google was still issuing the certificate. |
+| gcloud | It ran on Cloud Run with a real container. Both services passed the health check, and preview mode worked on the `run.app` URL. `destroy.sh` removed everything again. On 2026-12-23 it ran with a real domain over HTTPS, wrote to BigQuery, and preview mode worked on that domain. |
+| examples/newsletter | The offline test passes. On 2026-12-23 the site code, templates and SQL ran with a local test page, two test containers, Cloud Run and BigQuery. An event sent through the server showed up in GA4 Realtime. Advertising was a stand-in tag. Meta is not tested. |
 | check-image-update | It ran against Google's registry. |
 | gtm-export | It exported a small real server container and a small real web container, logged in as a service account. The server container had one item of each type. The web container had a tag, a trigger and two templates. |
 
