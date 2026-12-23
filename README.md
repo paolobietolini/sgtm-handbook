@@ -1,6 +1,5 @@
 # sgtm-handbook
 
-<img width="794" height="532" alt="image" src="https://github.com/user-attachments/assets/3ef74346-bbb0-45aa-a0a0-e6edde3b8243" />
 
 
 Examples and small tools for running server-side Google Tag Manager (sGTM) yourself.
