@@ -5,7 +5,7 @@
 The free handbook that goes with this repository: [Server-side GTM in production](https://paolobietolini.com/handbook/).
 
 Examples and small tools for running server-side Google Tag Manager (sGTM) yourself.
-This is the companion repository of a blog series on running sGTM professionally.
+This is the companion repository of a [blog series](#handbook-and-articles) on running sGTM professionally.
 
 > **Starting point, not actively maintained.**
 > Every example is small, dated and pinned to fixed versions.
@@ -98,9 +98,17 @@ These are the versions:
 [CI](.github/workflows/ci.yml) runs on every pull request. It checks formatting, syntax and tests.
 It never deploys anything.
 
-## Blog series
+## Handbook and articles
 
-Link to follow.
+The handbook is for doing the work: [Server-side GTM in production](https://paolobietolini.com/handbook/) ([PDF](https://paolobietolini.com/sgtm-handbook.pdf), free, no email required).
+
+The three articles explain how I got there:
+
+| Part | English | Italian |
+|---|---|---|
+| 1 | [Infrastructure and releases](https://paolobietolini.com/posts/running-server-side-gtm-in-production-infrastructure-releases/) | [Infrastruttura e gestione dei rilasci](https://paolobietolini.com/posts/configurazione-professionale-gtm-server-side-infrastruttura-rilascio/) |
+| 2 | [Testing, updates and observability](https://paolobietolini.com/posts/running-server-side-gtm-in-production-testing-updates-observability/) | [Test, aggiornamenti e osservabilità](https://paolobietolini.com/posts/configurazione-professionale-gtm-server-side-test-aggiornamenti-osservabilita/) |
+| 3 | [Data contracts and governance](https://paolobietolini.com/posts/running-server-side-gtm-in-production-data-contracts-governance/) | [Contratto sul dato e governance](https://paolobietolini.com/posts/configurazione-professionale-gtm-server-side-contratto-dato-governance/) |
 
 ## License
 
